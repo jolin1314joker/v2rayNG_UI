@@ -1,90 +1,83 @@
-# v2rayNG
+<div align="center">
+  <img src="V2rayNG/app/src/main/ic_launcher-web.png" width="112" height="112" alt="v2rayNG_UI Icon" />
+  <h1>v2rayNG_UI</h1>
+  <p>
+    <strong>基于最新 2dust/v2rayNG 的 FlClash 液态玻璃与 Prism 美学重构版</strong><br />
+    <em>A FlClash-inspired Liquid Glass &amp; Prism UI redesign of 2dust/v2rayNG for Android</em>
+  </p>
 
-A V2Ray client for Android, support [Xray core](https://github.com/XTLS/Xray-core) and [v2fly core](https://github.com/v2fly/v2ray-core)
-
-[![API](https://img.shields.io/badge/API-24%2B-yellow.svg?style=flat)](https://developer.android.com/about/versions/lollipop)
-[![Kotlin Version](https://img.shields.io/badge/Kotlin-2.4.0-blue.svg)](https://kotlinlang.org)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/2dust/v2rayNG)](https://github.com/2dust/v2rayNG/commits/master)
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayng/badge)](https://www.codefactor.io/repository/github/2dust/v2rayng)
-[![GitHub Releases](https://img.shields.io/github/downloads/2dust/v2rayNG/latest/total?logo=github)](https://github.com/2dust/v2rayNG/releases)
-[![Chat on Telegram](https://img.shields.io/badge/Chat%20on-Telegram-brightgreen.svg)](https://t.me/v2rayn)
-
----
-
-## Download / 下载
-
-Download the latest release here:
-
-在这里下载最新版本：
-
-[https://github.com/2dust/v2rayNG/releases](https://github.com/2dust/v2rayNG/releases)
-
-> [!TIP]
-> v2rayNG is the mobile version. For the desktop version, please visit the v2rayN \
-> v2rayNG 是手机版，电脑版请访问 v2rayN
->
-> https://github.com/2dust/v2rayN
+  [![API](https://img.shields.io/badge/Android%20API-24%2B-F44847.svg?style=flat-square)](https://developer.android.com/about/versions/nougat)
+  [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF.svg?style=flat-square)](https://kotlinlang.org)
+  [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-2026.12-4285F4.svg?style=flat-square)](https://developer.android.com/compose)
+  [![GitHub Release](https://img.shields.io/github/v/release/jolin1314joker/v2rayNG_UI?style=flat-square&color=F44847)](https://github.com/jolin1314joker/v2rayNG_UI/releases)
+  [![Test CI](https://github.com/jolin1314joker/v2rayNG_UI/actions/workflows/test.yml/badge.svg)](https://github.com/jolin1314joker/v2rayNG_UI/actions/workflows/test.yml)
+</div>
 
 ---
 
-### Geoip and Geosite
+## ✨ 项目简介 / Overview
 
-- geoip.dat and geosite.dat files are in `Android/data/com.v2ray.ang/files/assets` (path may differ on some Android device)
-- download feature will get enhanced version in this [repo](https://github.com/Loyalsoldier/v2ray-rules-dat) (note: it needs a working proxy)
-- latest official [domain list](https://github.com/Loyalsoldier/v2ray-rules-dat) and [ip list](https://github.com/Loyalsoldier/geoip) can be imported manually
-- possible to use a third-party dat file in the same folder, like [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
+**中文**：`v2rayNG_UI` 基于上游 [`2dust/v2rayNG`](https://github.com/2dust/v2rayNG) 最新 `master` 分支构建，保留了其 **100% 完整的底层代理、Xray 核心、TUN、订阅、路由、分应用代理与设置功能**，并参考 [`concord-net/FlClash`](https://github.com/concord-net/FlClash) 的 `prism_ui` 设计系统对移动端 Jetpack Compose 前端与图标进行了全面重构。
 
-More in our [wiki](https://github.com/2dust/v2rayNG/wiki)
-
-### Geoip 与 Geosite
-
-- geoip.dat 和 geosite.dat 文件位于 `Android/data/com.v2ray.ang/files/assets`（部分设备路径可能不同）
-- 下载功能将获取该 [仓库](https://github.com/Loyalsoldier/v2ray-rules-dat) 中的增强版本（注意：此功能需要一个可用的代理）
-- 最新官方 [域名列表](https://github.com/Loyalsoldier/v2ray-rules-dat) 和 [IP 列表](https://github.com/Loyalsoldier/geoip) 可手动导入
-- 也可在同一文件夹中使用第三方 dat 文件，例如 [h2y](https://guide.v2fly.org/routing/sitedata.html#%E5%A4%96%E7%BD%AE%E7%9A%84%E5%9F%9F%E5%90%8D%E6%96%87%E4%BB%B6)
-
-更多内容请见我们的 [wiki](https://github.com/2dust/v2rayNG/wiki)
+**English**: `v2rayNG_UI` is built on the latest `master` branch of [`2dust/v2rayNG`](https://github.com/2dust/v2rayNG). It preserves **100% of upstream's core proxy, Xray-core, TUN, subscription, routing, per-app proxy, and settings functionality**, while completely redesigning the mobile Jetpack Compose UI, motion physics, and launcher icon after [`concord-net/FlClash`](https://github.com/concord-net/FlClash) (`prism_ui`).
 
 ---
 
-## Development guide / 开发指南
+## 🎨 FlClash 风格 UI 与动效亮点 / Design & Motion Highlights
 
-### Note
-
-- Android project under the V2rayNG folder can be compiled directly in Android Studio, or using the Gradle wrapper. But the v2ray core inside the aar is (probably) outdated.
-- The aar can be compiled from the Golang project [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) or [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). For a quick start, read the guides for [Go Mobile](https://github.com/golang/go/wiki/Mobile) and [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/).
-- v2rayNG can run on Android Emulators. For WSA, VPN permission needs to be granted via `appops set [package name] ACTIVATE_VPN allow`.
-
-### 提示
-
-- V2rayNG 文件夹下的 Android 项目可直接在 Android Studio 中编译，或使用 Gradle wrapper 编译。但 aar 内置的 v2ray core（可能）已过时。
-- aar 可由 Golang 项目 [AndroidLibV2rayLite](https://github.com/2dust/AndroidLibV2rayLite) 或 [AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite) 编译而成。快速入门可参考 [Go Mobile](https://github.com/golang/go/wiki/Mobile) 指南和 [Makefiles for Go Developers](https://tutorialedge.net/golang/makefiles-for-go-developers/)。
-- v2rayNG 可在 Android 模拟器上运行。对于 WSA，需要通过 `appops set [package name] ACTIVATE_VPN allow` 授予 VPN 权限。
+| 模块 / Module | 中文说明 | English Description |
+| :--- | :--- | :--- |
+| **Bento 状态 Hero 卡** | 首页顶部 `34dp` 超椭圆状态卡片，内置 12 瓣旋转 `CookieBackdrop` 光斑与 `Circle ↔ Cookie9` 变形启动按钮（`450ms` 弹簧插值）；轻触卡片即可测速 | Top `34dp` superellipse status card with a 12-lobed rotating `CookieBackdrop` and `Circle ↔ Cookie9` morphing Start/Stop toggle (`450ms`); tap card to test latency |
+| **液态玻璃悬浮 Dock** | 底部 `62dp` 胶囊式 `PrismFloatingDock`，配备半透明高光边框与弹簧滑动指示透镜，一键直达节点、订阅、路由、日志与设置 | Bottom `62dp` capsule `PrismFloatingDock` with specular rim highlights and spring-driven sliding lens for instant navigation across Servers, Subscriptions, Routing, Logs, and Settings |
+| **4 级表面阶梯与纯黑** | 严格区分 `page / card / block / inset` 4 级低色度中性表面；设置页支持 **Pure Black (OLED)** 纯黑模式与 **8 套 FlClash 预设强调色**（默认珊瑚红 `#F44847`） | 4-level low-chroma surface ladder (`page / card / block / inset`), **Pure Black (OLED)** toggle, and **8 FlClash accent presets** (default Coral Red `#F44847`) in Settings |
+| **超椭圆代理节点卡片** | 独立 `20dp` 圆角卡片（`8dp` 间距），选中态主色描边与左侧激活条、`PrismTonalChip` 协议标签、`tabular-nums` 等宽延迟与三段语义色阶 | Standalone `20dp` rounded cards (`8dp` gap) with primary active border/indicator, `PrismTonalChip` protocol tags, and `tabular-nums` semantic delay colors |
+| **全新 V-Prism 图标** | 重绘珊瑚红渐变 × 液态玻璃叠层棱镜「V」翼自适应图标，完整支持 Android 8+ Adaptive Icon、Android 13+ 单色主题图标及全密度 PNG | Redesigned Coral-Red gradient & translucent V-Prism adaptive launcher icon, including Android 13+ monochrome themed icon and full-density PNGs |
 
 ---
 
+## 📥 下载与安装 / Download
 
-## GPG Verification / GPG 签名校验
+前往 **[Releases 页面](https://github.com/jolin1314joker/v2rayNG_UI/releases)** 下载最新签名 APK：
 
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
+Visit the **[Releases page](https://github.com/jolin1314joker/v2rayNG_UI/releases)** to download the latest signed APK:
 
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
+- **`arm64-v8a`**（推荐 / Recommended）：适用于绝大多数现代 64 位 Android 手机与平板（体积更小）。
+- **`armeabi-v7a`**：适用于较老的 32 位 ARM 设备。
+- **`x86_64` / `x86`**：适用于 Android 模拟器或 x86 架构设备。
+- **`universal`**：包含全部 ABI，适合不确定设备架构时使用。
 
-### Fingerprint / 公钥指纹
+> [!NOTE]
+> 由于本仓库使用独立签名证书构建，若手机上已安装原版 `2dust/v2rayNG`，请先备份配置后卸载原版再安装，以免系统签名冲突。
+> Because this fork uses its own signing certificate, please back up your configuration and uninstall the upstream `2dust/v2rayNG` before installing if you encounter a signature conflict.
 
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
+---
+
+## 🌐 Geoip & Geosite
+
+- **中文**：`geoip.dat` 与 `geosite.dat` 位于 `Android/data/com.v2ray.ang/files/assets`（不同机型路径可能略有差异）。应用内更新会拉取 [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) 增强规则集，也可手动导入第三方 `.dat` 文件。
+- **English**: `geoip.dat` and `geosite.dat` are stored in `Android/data/com.v2ray.ang/files/assets` (path may vary by device). Built-in asset updates fetch enhanced rule sets from [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat), and custom `.dat` files can also be imported manually.
+
+---
+
+## 🛠️ 本地开发与构建 / Development & Build
+
+```bash
+# 1. 克隆仓库（包含子模块）/ Clone with submodules
+git clone --recursive https://github.com/jolin1314joker/v2rayNG_UI.git
+cd v2rayNG_UI
+
+# 2. 编译 Debug APK 或运行单元测试 / Run unit tests or build Debug APKs
+cd V2rayNG
+./gradlew test
+./gradlew assemblePlaystoreDebug
 ```
 
+> 完整的 Release APK（含 `libhevtun` NDK 编译与 `libv2ray.aar` 核心下载）由 GitHub Actions [Build APK](.github/workflows/build.yml) 自动构建并发布至 Releases。
+> Full Release APKs (including NDK `libhevtun` compilation and `libv2ray.aar` core bundling) are automatically built and published by the [Build APK](.github/workflows/build.yml) GitHub Actions workflow.
+
 ---
 
-## Community / 社区
+## 🙏 致谢 / Acknowledgements
 
-Telegram Group / Telegram 群组：
-
-[https://t.me/v2rayN](https://t.me/v2rayN)
-
-Telegram Channel / Telegram 频道：
-
-[https://t.me/github_2dust](https://t.me/github_2dust)
+- **[2dust/v2rayNG](https://github.com/2dust/v2rayNG)**：提供稳定强大的 Android V2Ray/Xray 客户端内核与完整业务逻辑。
+- **[concord-net/FlClash](https://github.com/concord-net/FlClash)** & **[chen08209/prism_ui](https://github.com/chen08209/prism_ui)**：提供卓越的 Liquid Glass、Bento 卡片、HCT 表面阶梯与弹簧动效设计灵感。

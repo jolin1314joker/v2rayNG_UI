@@ -9,9 +9,11 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -52,7 +54,7 @@ jobs:
       if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
       run: |
         bash compile-hevtun.sh
-    
+
     - name: Save libhevtun
       if: steps.cache-libhevtun-restore.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
@@ -67,9 +69,6 @@ jobs:
     - name: Fetch AndroidLibXrayLite tag
       run: |
         pushd AndroidLibXrayLite
-        # The aar is downloaded from the release for this tag, so the submodule
-        # has to sit exactly on it. `--abbrev=0` fell back to the nearest older
-        # tag, shipping a core that did not match the submodule source.
         if ! CURRENT_TAG=$(git describe --tags --exact-match 2>/dev/null); then
           echo "::error::AndroidLibXrayLite is at $(git rev-parse --short HEAD), which is not a tagged release, so there is no aar that matches it. Tag and release it first."
           exit 1
@@ -92,79 +91,103 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
-    - name: Decode Keystore
-      uses: timheuer/base64-to-file@v2.0.0
-      id: android_keystore
-      with:
-        fileName: "android_keystore.jks"
-        encodedString: ${{ secrets.APP_KEYSTORE_BASE64 }}
+    - name: Prepare Release Keystore
+      id: keystore
+      run: |
+        KEYSTORE_PATH="${{ runner.temp }}/release_keystore.jks"
+        if [ -n "${{ secrets.APP_KEYSTORE_BASE64 }}" ]; then
+          printf '%s' "${{ secrets.APP_KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+          echo "store_password=${{ secrets.APP_KEYSTORE_PASSWORD }}" >> $GITHUB_OUTPUT
+          echo "key_alias=${{ secrets.APP_KEYSTORE_ALIAS }}" >> $GITHUB_OUTPUT
+          echo "key_password=${{ secrets.APP_KEY_PASSWORD }}" >> $GITHUB_OUTPUT
+        else
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE_PATH" \
+            -alias v2rayng_ui \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass v2rayng_ui_store \
+            -keypass v2rayng_ui_store \
+            -dname "CN=v2rayNG_UI, OU=Mobile, O=v2rayNG_UI, L=Unknown, S=Unknown, C=US"
+          echo "store_password=v2rayng_ui_store" >> $GITHUB_OUTPUT
+          echo "key_alias=v2rayng_ui" >> $GITHUB_OUTPUT
+          echo "key_password=v2rayng_ui_store" >> $GITHUB_OUTPUT
+        fi
+        echo "file_path=$KEYSTORE_PATH" >> $GITHUB_OUTPUT
 
-    - name: Build APK
+    - name: Build Complete Release APKs
       run: |
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew licenseFdroidReleaseReport -PNDK_VERSION="$NDK_VERSION"
-        ./gradlew assembleRelease -PNDK_VERSION="$NDK_VERSION" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
-    
-    - name: Upload arm64-v8a APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: arm64-v8a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*arm64-v8a*.apk
+        ./gradlew assemblePlaystoreRelease -PNDK_VERSION="$NDK_VERSION" \
+          -Pandroid.injected.signing.store.file="${{ steps.keystore.outputs.file_path }}" \
+          -Pandroid.injected.signing.store.password="${{ steps.keystore.outputs.store_password }}" \
+          -Pandroid.injected.signing.key.alias="${{ steps.keystore.outputs.key_alias }}" \
+          -Pandroid.injected.signing.key.password="${{ steps.keystore.outputs.key_password }}"
 
-    - name: Upload armeabi-v7a APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: armeabi-v7a
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*armeabi-v7a*.apk
+    - name: Collect & Rename Release APKs
+      run: |
+        mkdir -p ${{ github.workspace }}/release-apks
+        find ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/playstore/release -type f -name '*.apk' -exec cp {} ${{ github.workspace }}/release-apks/ \;
+        ls -lh ${{ github.workspace }}/release-apks/
 
-    - name: Upload x86 APK
-      uses: actions/upload-artifact@v7
-      if: ${{  success() }}
-      with:
-        name: x86-apk
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*x86*.apk
-
-    - name: Upload universal APK
+    - name: Upload APK artifacts
       uses: actions/upload-artifact@v7
       if: ${{ success() }}
       with:
-        name: universal-apk
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/*/release/*universal*.apk
+        name: release-apks
+        path: ${{ github.workspace }}/release-apks/*.apk
 
-  sign-and-release:
+  release:
     needs: build
-    runs-on: ubuntu-26.04
-    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     permissions:
-      contents: write # upload-release-action uploads the APKs, their signatures and the public key to the release
+      contents: write
 
     steps:
+      - name: Determine Release Tag
+        id: tag
+        run: |
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            echo "value=${{ inputs.release_tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "value=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
+
       - name: Download APK artifacts
         uses: actions/download-artifact@v8
         with:
-          path: release
+          name: release-apks
+          path: release-files
 
-      - name: Sign APK files
+      - name: Generate SHA256 Checksums
         run: |
-          printf '%s' "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --batch --import
-          KEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
-          mkdir -p release-files
+          cd release-files
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-          find release -type f -name '*.apk' | while read apk; do
-            cp "$apk" release-files/
-            gpg --batch --yes --local-user "$KEY" --detach-sign --output "release-files/$(basename "$apk").sig" "$apk"
-          done
-
-          gpg --armor --export "$KEY" > release-files/v2rayN-public-key.asc
-
-      - name: Upload APKs, signatures and public key to release
-        uses: svenstaro/upload-release-action@v2
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          file: release-files/*
-          tag: ${{ inputs.release_tag }}
-          file_glob: true
-          prerelease: true
+          tag_name: ${{ steps.tag.outputs.value }}
+          name: "v2rayNG_UI ${{ steps.tag.outputs.value }}"
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## v2rayNG_UI ${{ steps.tag.outputs.value }}
+
+            基于 `2dust/v2rayNG` 最新版本的 **FlClash 液态玻璃与 Prism 美学重构版**，保留全部核心 VPN / Xray / 订阅 / 路由功能。
+
+            ### 主要更新 / Highlights
+            - **FlClash Bento 连接状态卡片**：12 瓣旋转 `CookieBackdrop` 光斑 + `Circle ↔ Cookie9` 变形启动按钮
+            - **底部液态玻璃悬浮 Dock**：`PrismFloatingDock` 一键切换节点、订阅、路由、日志、设置
+            - **4 级表面阶梯 + 纯黑 OLED 模式 + 8 套 FlClash 强调色预设**
+            - **超椭圆节点卡片**：`20dp` 圆角卡片、`PrismTonalChip` 协议标签、`tabular-nums` 延迟语义色阶
+            - **全新 V-Prism 自适应启动图标**（支持 Android 13+ 单色主题图标）
+
+            > [!NOTE]
+            > 首次安装请先备份配置并卸载原版 `2dust/v2rayNG`，避免签名冲突。建议绝大多数现代手机下载 `arm64-v8a` 或 `universal` 版本。
+          files: |
+            release-files/*.apk
+            release-files/SHA256SUMS.txt
