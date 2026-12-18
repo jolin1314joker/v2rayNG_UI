@@ -23,6 +23,31 @@
 
 ---
 
+## 📸 界面预览 / Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="screenshots/01-servers-light.png" alt="配置首页 / Servers" width="100%" /><br />
+      <sub><b>配置首页 · 浅色模式</b><br />Servers (Light)</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/02-sub-edit-light.png" alt="订阅编辑 / Subscription Edit" width="100%" /><br />
+      <sub><b>订阅编辑 · 16dp 圆角表单</b><br />Subscription Form</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/03-per-app-dark.png" alt="分应用代理 / Per-App Proxy" width="100%" /><br />
+      <sub><b>分应用代理 · 深色模式</b><br />Per-App Proxy (Dark)</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="screenshots/04-settings-oled.png" alt="设置与主题 / Settings OLED" width="100%" /><br />
+      <sub><b>设置与主题 · 纯黑 OLED</b><br />Settings (Pure Black)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🎨 FlClash 风格 UI 与动效亮点 / Design & Motion Highlights
 
 | 模块 / Module | 中文说明 | English Description |
