@@ -1,9 +1,7 @@
 package com.v2ray.ang.ui.mobile.main.component
 
-import android.content.ClipData
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -43,14 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.handler.SettingsChangeManager
-import com.v2ray.ang.helper.QRCodeScanContract
-import com.v2ray.ang.ui.mobile.LogcatScreen
-import com.v2ray.ang.ui.mobile.RoutingEditActivity
-import com.v2ray.ang.ui.mobile.RoutingSettingScreen
+import com.v2ray.ang.ui.mobile.PerAppProxyScreen
 import com.v2ray.ang.ui.mobile.SettingsScreen
 import com.v2ray.ang.ui.mobile.SubEditActivity
 import com.v2ray.ang.ui.mobile.SubSettingScreen
@@ -60,9 +54,8 @@ import com.v2ray.ang.ui.mobile.compose.PrismMotion
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
-import com.v2ray.ang.vm.LogcatViewModel
 import com.v2ray.ang.vm.MainViewModel
-import com.v2ray.ang.vm.RoutingSettingsViewModel
+import com.v2ray.ang.vm.PerAppProxyViewModel
 import com.v2ray.ang.vm.SettingsViewModel
 import com.v2ray.ang.vm.SubscriptionsViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -107,22 +100,16 @@ fun MainScreen(
         }
     }
 
-    // Embedded ViewModels for horizontal dock tabs (1: Subscriptions, 2: Routing, 3: Logcat, 4: Settings)
+    // Embedded ViewModels for horizontal dock tabs (1: Subscriptions, 2: Per-App Proxy, 3: Settings)
     val subscriptionsVm: SubscriptionsViewModel = viewModel()
-    val routingVm: RoutingSettingsViewModel = viewModel()
-    val logcatVm: LogcatViewModel = viewModel()
+    val perAppVm: PerAppProxyViewModel = viewModel()
     val settingsVm: SettingsViewModel = viewModel()
-
-    val routingQrScanner = rememberLauncherForActivityResult(QRCodeScanContract()) { text ->
-        if (text != null) routingVm.importRulesets(text)
-    }
 
     LifecycleResumeEffect(currentTab) {
         when (currentTab) {
             1 -> subscriptionsVm.reload()
-            2 -> routingVm.reload()
-            3 -> logcatVm.loadLogcat()
-            4 -> settingsVm.refreshSystemVpnSettingsAvailability()
+            2 -> perAppVm.loadApps()
+            3 -> scope.launch { settingsVm.refreshSystemVpnSettingsAvailability() }
         }
         onPauseOrDispose { }
     }
@@ -137,9 +124,8 @@ fun MainScreen(
                 if (restartService) LauncherManager.restartService(context)
             }
             1 -> subscriptionsVm.reload()
-            2 -> routingVm.reload()
-            3 -> logcatVm.loadLogcat()
-            4 -> settingsVm.refreshSystemVpnSettingsAvailability()
+            2 -> perAppVm.loadApps()
+            3 -> settingsVm.refreshSystemVpnSettingsAvailability()
         }
     }
 
@@ -363,51 +349,36 @@ fun MainScreen(
                 }
 
                 2 -> {
-                    RoutingSettingScreen(
-                        viewModel = routingVm,
+                    val apps by perAppVm.displayedApps.collectAsStateWithLifecycle()
+                    val perAppLoading by perAppVm.isLoading.collectAsStateWithLifecycle()
+                    val blacklist by perAppVm.blacklist.collectAsStateWithLifecycle()
+                    val perAppEnabled by perAppVm.perAppProxyEnabled.collectAsStateWithLifecycle()
+                    val bypassApps by perAppVm.bypassApps.collectAsStateWithLifecycle()
+                    val perAppQuery by perAppVm.searchQuery.collectAsStateWithLifecycle()
+
+                    PerAppProxyScreen(
+                        apps = apps,
+                        isLoading = perAppLoading,
+                        blacklist = blacklist,
+                        perAppProxyEnabled = perAppEnabled,
+                        bypassApps = bypassApps,
+                        searchQuery = perAppQuery,
                         onBackClick = { currentTab = 0 },
-                        onAddRule = { context.startActivity(Intent(context, RoutingEditActivity::class.java)) },
-                        onEditRule = { position ->
-                            context.startActivity(Intent(context, RoutingEditActivity::class.java).putExtra("position", position))
-                        },
-                        onDomainStrategySelected = { value -> routingVm.setDomainStrategy(value) },
-                        onImportPredefined = { type -> routingVm.importPredefined(type) },
-                        onImportClipboard = { routingVm.importFromClipboard() },
-                        onImportQRcode = { routingQrScanner.launch(Unit) },
-                        onExportClipboard = { routingVm.exportToClipboard() },
+                        onPerAppProxyChanged = { perAppVm.setPerAppProxyEnabled(it) },
+                        onBypassAppsChanged = { perAppVm.setBypassAppsEnabled(it) },
+                        onToggleApp = { perAppVm.toggle(it) },
+                        onSearch = { perAppVm.filterApps(it) },
+                        onSelectAll = { perAppVm.selectAll() },
+                        onInvertSelection = { perAppVm.invertSelection() },
+                        onSelectProxyAuto = { perAppVm.selectProxyAppAuto() },
+                        onImportProxyApp = { perAppVm.importProxyApp() },
+                        onExportProxyApp = { perAppVm.exportProxyApp() },
                         showBackButton = false,
                         bottomContentPadding = bottomBarHeight,
                     )
                 }
 
                 3 -> {
-                    LaunchedEffect(logcatVm) {
-                        logcatVm.viewModelEvent.collect { event ->
-                            if (event is LogcatViewModel.LogcatViewModelEvent.ShareLogcat) {
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_STREAM, event.uri)
-                                    putExtra(Intent.EXTRA_SUBJECT, event.title)
-                                    putExtra(Intent.EXTRA_TITLE, event.title)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    clipData = ClipData.newUri(context.contentResolver, event.title, event.uri)
-                                }
-                                context.startActivity(
-                                    Intent.createChooser(shareIntent, context.getString(R.string.logcat_share))
-                                )
-                            }
-                        }
-                    }
-                    LogcatScreen(
-                        viewModel = logcatVm,
-                        onBackClick = { currentTab = 0 },
-                        onShareLogcat = { logcatVm.shareLogcat(context.cacheDir) },
-                        showBackButton = false,
-                        bottomContentPadding = bottomBarHeight,
-                    )
-                }
-
-                4 -> {
                     SettingsScreen(
                         viewModel = settingsVm,
                         onBackClick = { currentTab = 0 },

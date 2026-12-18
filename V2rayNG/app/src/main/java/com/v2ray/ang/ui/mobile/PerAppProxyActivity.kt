@@ -6,16 +6,20 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
@@ -47,7 +52,9 @@ import com.v2ray.ang.ui.mobile.compose.AppListItem
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.ConfirmDialog
 import com.v2ray.ang.ui.mobile.compose.ItemDivider
+import com.v2ray.ang.ui.mobile.compose.LocalPrismSurface
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsBottomPadding
+import com.v2ray.ang.ui.mobile.compose.PrismCorner
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.vm.PerAppProxyViewModel
 
@@ -115,7 +122,9 @@ fun PerAppProxyScreen(
     onInvertSelection: () -> Unit,
     onSelectProxyAuto: () -> Unit,
     onImportProxyApp: () -> Unit,
-    onExportProxyApp: () -> Unit
+    onExportProxyApp: () -> Unit,
+    showBackButton: Boolean = true,
+    bottomContentPadding: Dp = 0.dp,
 ) {
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
@@ -123,7 +132,10 @@ fun PerAppProxyScreen(
     val onInfoClick = { showInfoDialog = true }
     val listState = rememberLazyListState()
 
+    val prism = LocalPrismSurface.current
+
     Scaffold(
+        containerColor = prism.page,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AppTopBar(
@@ -140,6 +152,7 @@ fun PerAppProxyScreen(
                     showSearch = false
                 },
                 searchPlaceholder = stringResource(R.string.menu_item_search),
+                navigationIcon = if (showBackButton || showSearch) null else { {} },
                 actions = {
                     if (!showSearch) {
                         IconButton(onClick = { showSearch = true }) {
@@ -183,8 +196,11 @@ fun PerAppProxyScreen(
                 .padding(innerPadding)
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                shape = RoundedCornerShape(PrismCorner.lg),
+                color = prism.card
             ) {
                 Row(
                     modifier = Modifier
@@ -245,12 +261,13 @@ fun PerAppProxyScreen(
             }
             AppDivider()
 
+            val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScrollbar(listState),
-                contentPadding = NavigationBarsBottomPadding()
+                contentPadding = PaddingValues(bottom = navBottom + bottomContentPadding + 8.dp)
             ) {
                 items(items = apps, key = { it.packageName }) { app ->
                     val checked = blacklist.contains(app.packageName)

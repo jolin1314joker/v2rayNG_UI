@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -143,7 +144,7 @@ fun SubEditScreen(
 
     Scaffold(
         containerColor = LocalPrismSurface.current.page,
-        contentWindowInsets = WindowInsets(0),
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.title_sub_setting),
@@ -186,8 +187,7 @@ fun SubEditScreen(
                 .imePadding()
                 .verticalScroll(scrollState)
                 .verticalScrollbar(scrollState)
-                .padding(vertical = 8.dp)
-                .padding(bottom = 36.dp)
+                .padding(top = 12.dp, bottom = 36.dp)
         ) {
             FormTextField(
                 label = stringResource(R.string.sub_setting_remarks),

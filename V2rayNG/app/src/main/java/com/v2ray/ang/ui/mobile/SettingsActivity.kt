@@ -261,7 +261,8 @@ fun SettingsScreen(
                 )
                 if (toolsExpanded) {
                     val moreDestinations = listOf(
-                        MainDestination.PerAppProxy,
+                        MainDestination.Routing,
+                        MainDestination.Logcat,
                         MainDestination.UserAssets,
                         MainDestination.BackupRestore,
                         MainDestination.CheckUpdate,

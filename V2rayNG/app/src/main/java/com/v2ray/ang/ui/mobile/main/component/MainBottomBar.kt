@@ -158,8 +158,7 @@ fun MainBottomBar(
     val destinations = listOf(
         PrismDockDestination("servers", stringResource(R.string.title_server), R.drawable.ic_play_24dp),
         PrismDockDestination("subs", stringResource(R.string.title_sub_setting), R.drawable.ic_subscriptions_24dp),
-        PrismDockDestination("routing", stringResource(R.string.routing_settings_title), R.drawable.ic_routing_24dp),
-        PrismDockDestination("logs", stringResource(R.string.title_logcat), R.drawable.ic_logcat_24dp),
+        PrismDockDestination("per_app", stringResource(R.string.per_app_proxy_settings), R.drawable.ic_per_apps_24dp),
         PrismDockDestination("settings", stringResource(R.string.title_settings), R.drawable.ic_settings_24dp),
     )
 

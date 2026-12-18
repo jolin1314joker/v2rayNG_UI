@@ -28,10 +28,10 @@
 | 模块 / Module | 中文说明 | English Description |
 | :--- | :--- | :--- |
 | **Bento 状态 Hero 卡** | 首页顶部 `34dp` 超椭圆状态卡片，内置 12 瓣旋转 `CookieBackdrop` 光斑与 `Circle ↔ Cookie9` 变形启动按钮（`450ms` 弹簧插值）；轻触卡片即可测速 | Top `34dp` superellipse status card with a 12-lobed rotating `CookieBackdrop` and `Circle ↔ Cookie9` morphing Start/Stop toggle (`450ms`); tap card to test latency |
-| **液态玻璃悬浮 Dock** | 底部 `62dp` 胶囊式 `PrismFloatingDock`，配备半透明高光边框与弹簧滑动指示透镜，一键直达节点、订阅、路由、日志与设置 | Bottom `62dp` capsule `PrismFloatingDock` with specular rim highlights and spring-driven sliding lens for instant navigation across Servers, Subscriptions, Routing, Logs, and Settings |
+| **液态玻璃悬浮 Dock** | 移除左上角侧边栏，底部 `62dp` 胶囊式 `PrismFloatingDock` 支持 4 标签横向滑动切换（配置 / 订阅 / 分应用代理 / 设置）；路由与日志整合至设置页内 | No top-left drawer; bottom `62dp` capsule `PrismFloatingDock` with horizontal slide transitions across 4 tabs (Servers / Subscriptions / Per-App Proxy / Settings), with Routing & Logcat inside Settings |
 | **4 级表面阶梯与纯黑** | 严格区分 `page / card / block / inset` 4 级低色度中性表面；设置页支持 **Pure Black (OLED)** 纯黑模式与 **8 套 FlClash 预设强调色**（默认珊瑚红 `#F44847`） | 4-level low-chroma surface ladder (`page / card / block / inset`), **Pure Black (OLED)** toggle, and **8 FlClash accent presets** (default Coral Red `#F44847`) in Settings |
 | **超椭圆代理节点卡片** | 独立 `20dp` 圆角卡片（`8dp` 间距），选中态主色描边与左侧激活条、`PrismTonalChip` 协议标签、`tabular-nums` 等宽延迟与三段语义色阶 | Standalone `20dp` rounded cards (`8dp` gap) with primary active border/indicator, `PrismTonalChip` protocol tags, and `tabular-nums` semantic delay colors |
-| **全新 V-Prism 图标** | 重绘珊瑚红渐变 × 液态玻璃叠层棱镜「V」翼自适应图标，完整支持 Android 8+ Adaptive Icon、Android 13+ 单色主题图标及全密度 PNG | Redesigned Coral-Red gradient & translucent V-Prism adaptive launcher icon, including Android 13+ monochrome themed icon and full-density PNGs |
+| **全新极简黑白图标** | 重绘扁平化极简黑白 V-Node 自适应图标（纯白底板 × 炭黑主翼与节点圆点），完整支持 Android 8+ Adaptive Icon、Android 13+ 单色主题图标及全密度 PNG | Redesigned flat monochrome V-Node adaptive launcher icon (pure white background & charcoal V-wing with node dot), supporting Android 8+ Adaptive Icon, Android 13+ monochrome themed icon, and full-density PNGs |
 
 ---
 
