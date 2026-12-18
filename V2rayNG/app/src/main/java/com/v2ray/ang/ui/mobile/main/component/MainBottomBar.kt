@@ -98,7 +98,7 @@ fun FlClashStatusHeroCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(
-                            if (isRunning) R.string.notification_content_running else R.string.app_name
+                            if (isRunning) R.string.connection_connected_tv else R.string.app_name
                         ),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
