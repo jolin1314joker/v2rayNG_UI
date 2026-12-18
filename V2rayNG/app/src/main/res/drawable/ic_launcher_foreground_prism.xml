@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Translucent layered prism backdrop wing -->
+    <path
+        android:pathData="M31,37 L54,75 L77,37 L67,37 L54,59 L41,37 Z"
+        android:fillColor="#48FFFFFF" />
+    <!-- Primary crisp white geometric V-Prism wing -->
+    <path
+        android:pathData="M29,34 L42,34 L54,56.5 L66,34 L79,34 L57.5,73.5 C55.9,76.4 52.1,76.4 50.5,73.5 Z"
+        android:fillColor="#FFFFFFFF" />
+    <!-- Inner liquid-glass highlight facet -->
+    <path
+        android:pathData="M54,56.5 L66,34 L79,34 L57.5,73.5 C56.7,74.9 55.4,75.6 54,75.6 Z"
+        android:fillColor="#26F44847" />
+</vector>

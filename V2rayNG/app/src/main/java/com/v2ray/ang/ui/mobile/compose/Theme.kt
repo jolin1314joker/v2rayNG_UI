@@ -2,6 +2,8 @@ package com.v2ray.ang.ui.mobile.compose
 
 import android.app.Activity
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +20,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -102,15 +105,83 @@ private val DarkColor = darkColorScheme(
     surfaceContainerHighest = Color(0xFF333234), // Dark Gray
 )
 
-// Semantic Colors
-val colorPing = Color(0xFF009966) // Green
-val colorPingRed = Color(0xFFFF0099) // Pink Red
-val colorConfigType = Color(0xFFf97910) // Orange
-val colorFabActive = Color(0xFFf97910) // Orange
-val colorFabInactiveLight = Color(0xFF9C9C9C) // Gray
-val colorFabInactiveDark = Color(0xFF646464) // Dark Gray
-val dividerColorLight = Color(0xFFE0E0E0) // Light Gray
-val dividerColorDark = Color(0xFF424242) // Dark Gray
+// Semantic Colors (FlClash Prism Palette)
+val colorPing = PrismTokens.Success
+val colorPingRed = PrismTokens.Error
+val colorConfigType = PrismTokens.Warning
+val colorFabActive = Color(PrismTokens.DefaultPrimaryHex)
+val colorFabInactiveLight = Color(0xFF9C9C9C)
+val colorFabInactiveDark = Color(0xFF646464)
+val dividerColorLight = Color(0x14000000)
+val dividerColorDark = Color(0x14FFFFFF)
+
+private const val PREF_PRISM_ACCENT_COLOR = "pref_prism_accent_color"
+private const val PREF_PRISM_PURE_BLACK = "pref_prism_pure_black"
+
+private fun buildFlClashLightScheme(accent: Color): androidx.compose.material3.ColorScheme {
+    val onAccent = if (accent.luminance() > 0.55f) Color(0xFF1A1C1E) else Color.White
+    return lightColorScheme(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = accent.copy(alpha = 0.14f),
+        onPrimaryContainer = accent,
+        secondary = accent,
+        onSecondary = onAccent,
+        secondaryContainer = accent.copy(alpha = 0.12f),
+        onSecondaryContainer = accent,
+        tertiary = PrismTokens.Success,
+        onTertiary = Color.White,
+        error = PrismTokens.Error,
+        onError = Color.White,
+        background = Color(0xFFF2F3F7),
+        onBackground = Color(0xFF1A1C1E),
+        surface = Color(0xFFF2F3F7),
+        onSurface = Color(0xFF1A1C1E),
+        surfaceVariant = Color(0xFFECEEF2),
+        onSurfaceVariant = Color(0xFF5E636B),
+        outline = Color(0x33000000),
+        outlineVariant = Color(0x14000000),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFF7F8FA),
+        surfaceContainer = Color(0xFFFFFFFF),
+        surfaceContainerHigh = Color(0xFFECEEF2),
+        surfaceContainerHighest = Color(0xFFE3E5EA),
+    )
+}
+
+private fun buildFlClashDarkScheme(
+    accent: Color,
+    pureBlack: Boolean,
+): androidx.compose.material3.ColorScheme {
+    val onAccent = if (accent.luminance() > 0.55f) Color(0xFF111316) else Color.White
+    return darkColorScheme(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = accent.copy(alpha = 0.22f),
+        onPrimaryContainer = accent,
+        secondary = accent,
+        onSecondary = onAccent,
+        secondaryContainer = accent.copy(alpha = 0.18f),
+        onSecondaryContainer = accent,
+        tertiary = PrismTokens.Success,
+        onTertiary = Color(0xFF00382E),
+        error = PrismTokens.ErrorDark,
+        onError = Color(0xFF690005),
+        background = if (pureBlack) Color.Black else Color(0xFF111316),
+        onBackground = Color(0xFFF5F6F8),
+        surface = if (pureBlack) Color.Black else Color(0xFF111316),
+        onSurface = Color(0xFFF5F6F8),
+        surfaceVariant = if (pureBlack) Color(0xFF1C1E22) else Color(0xFF2A2D33),
+        onSurfaceVariant = Color(0xFFA0A5B0),
+        outline = Color(0x33FFFFFF),
+        outlineVariant = if (pureBlack) Color(0x1FFFFFFF) else Color(0x14FFFFFF),
+        surfaceContainerLowest = if (pureBlack) Color.Black else Color(0xFF0D0E11),
+        surfaceContainerLow = if (pureBlack) Color(0xFF0B0C0E) else Color(0xFF17191D),
+        surfaceContainer = if (pureBlack) Color(0xFF121316) else Color(0xFF1E2025),
+        surfaceContainerHigh = if (pureBlack) Color(0xFF1C1E22) else Color(0xFF2A2D33),
+        surfaceContainerHighest = if (pureBlack) Color(0xFF272A30) else Color(0xFF363941),
+    )
+}
 
 object ThemeManager {
     private val _themeMode = MutableStateFlow(
@@ -119,9 +190,20 @@ object ThemeManager {
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     private val _dynamicColorEnabled = MutableStateFlow(
-        MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+        MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, false)
     )
     val dynamicColorEnabled: StateFlow<Boolean> = _dynamicColorEnabled.asStateFlow()
+
+    private val _accentColorHex = MutableStateFlow(
+        (MmkvManager.decodeSettingsString(PREF_PRISM_ACCENT_COLOR, null)?.toLongOrNull())
+            ?: PrismTokens.DefaultPrimaryHex
+    )
+    val accentColorHex: StateFlow<Long> = _accentColorHex.asStateFlow()
+
+    private val _pureBlack = MutableStateFlow(
+        MmkvManager.decodeSettingsBool(PREF_PRISM_PURE_BLACK, false)
+    )
+    val pureBlack: StateFlow<Boolean> = _pureBlack.asStateFlow()
 
     fun setThemeMode(mode: String) {
         MmkvManager.encodeSettings(AppConfig.PREF_UI_MODE_NIGHT, mode)
@@ -133,11 +215,26 @@ object ThemeManager {
         _dynamicColorEnabled.value = enabled
     }
 
+    fun setAccentColorHex(hex: Long) {
+        MmkvManager.encodeSettings(PREF_PRISM_ACCENT_COLOR, hex.toString())
+        _accentColorHex.value = hex
+    }
+
+    fun setPureBlack(enabled: Boolean) {
+        MmkvManager.encodeSettings(PREF_PRISM_PURE_BLACK, enabled)
+        _pureBlack.value = enabled
+    }
+
     fun refresh() {
         _themeMode.value =
             MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT, "0") ?: "0"
         _dynamicColorEnabled.value =
-            MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+            MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, false)
+        _accentColorHex.value =
+            (MmkvManager.decodeSettingsString(PREF_PRISM_ACCENT_COLOR, null)?.toLongOrNull())
+                ?: PrismTokens.DefaultPrimaryHex
+        _pureBlack.value =
+            MmkvManager.decodeSettingsBool(PREF_PRISM_PURE_BLACK, false)
     }
 }
 
@@ -159,15 +256,33 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val dynamicColor by ThemeManager.dynamicColorEnabled.collectAsState()
+    val accentHex by ThemeManager.accentColorHex.collectAsState()
+    val pureBlack by ThemeManager.pureBlack.collectAsState()
     val context = LocalContext.current
+
+    val rawAccent = Color(accentHex)
+    val animatedAccent by animateColorAsState(
+        targetValue = rawAccent,
+        animationSpec = tween(durationMillis = PrismMotion.ThemeCrossFadeMs),
+        label = "accentColor",
+    )
+
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> DarkColor
-        else -> LightColor
+        darkTheme -> buildFlClashDarkScheme(animatedAccent, pureBlack)
+        else -> buildFlClashLightScheme(animatedAccent)
     }
+
+    val prismSurface = buildPrismSurfaceColors(
+        primary = colorScheme.primary,
+        onPrimary = colorScheme.onPrimary,
+        dark = darkTheme,
+        pureBlack = pureBlack && darkTheme,
+    )
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -182,6 +297,7 @@ fun AppTheme(
 
     CompositionLocalProvider(
         LocalDarkTheme provides darkTheme,
+        LocalPrismSurface provides prismSurface,
         LocalAppNotification provides AppNotificationManager
     ) {
         MaterialTheme(

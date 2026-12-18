@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
+import com.v2ray.ang.ui.mobile.compose.LocalPrismSurface
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -161,6 +162,7 @@ fun MainScreen(
         }
     ) {
         Scaffold(
+            containerColor = LocalPrismSurface.current.page,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 MainTopBar(
@@ -209,6 +211,12 @@ fun MainScreen(
                                 end = innerPadding.calculateEndPadding(layoutDirection)
                             )
                     ) {
+                        // FlClash Bento Status Hero Card
+                        FlClashStatusHeroCard(
+                            displayText = displayText,
+                            isRunning = isRunning,
+                            onAction = onAction,
+                        )
                         if (groups.size > 1) {
                             GroupTabBar(
                                 groups = groups,
@@ -265,6 +273,7 @@ fun MainScreen(
                     isRunning = isRunning,
                     isDarkTheme = isDarkTheme,
                     onAction = onAction,
+                    onNavigate = onNavigate,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .onSizeChanged { bottomBarHeightPx = it.height }

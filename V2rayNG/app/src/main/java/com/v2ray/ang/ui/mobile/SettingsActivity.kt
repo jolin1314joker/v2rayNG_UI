@@ -3,27 +3,44 @@ package com.v2ray.ang.ui.mobile
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -41,7 +58,10 @@ import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.CollapsiblePreferenceGroupHeader
+import com.v2ray.ang.ui.mobile.compose.LocalPrismSurface
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
+import com.v2ray.ang.ui.mobile.compose.PrismCorner
+import com.v2ray.ang.ui.mobile.compose.PrismTokens
 import com.v2ray.ang.ui.mobile.compose.SettingsEditItem
 import com.v2ray.ang.ui.mobile.compose.SettingsListItem
 import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
@@ -146,7 +166,9 @@ fun SettingsScreen(
         )
     }
     var uiModeNight by rememberMmkvString(AppConfig.PREF_UI_MODE_NIGHT, "0")
-    var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, true)
+    var dynamicColor by rememberMmkvBool(AppConfig.PREF_DYNAMIC_COLOR, false)
+    val accentColorHex by ThemeManager.accentColorHex.collectAsState()
+    val pureBlack by ThemeManager.pureBlack.collectAsState()
 
     var ipv6Enabled by rememberMmkvBool(AppConfig.PREF_IPV6_ENABLED, false)
     var preferIpv6 by rememberMmkvBool(AppConfig.PREF_PREFER_IPV6, false)
@@ -206,6 +228,7 @@ fun SettingsScreen(
     val modeValues = stringArrayResource(R.array.mode_value).toList()
 
     Scaffold(
+        containerColor = LocalPrismSurface.current.page,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AppTopBar(
@@ -287,6 +310,16 @@ fun SettingsScreen(
                         uiModeNight = it
                         ThemeManager.setThemeMode(it)
                     }
+                )
+                SettingsSwitchItem(
+                    title = "Pure Black (OLED)",
+                    summary = "Use true #000000 background in dark mode",
+                    checked = pureBlack,
+                    onCheckedChange = { ThemeManager.setPureBlack(it) }
+                )
+                PrismAccentColorRow(
+                    selectedHex = accentColorHex,
+                    onSelect = { ThemeManager.setAccentColorHex(it) }
                 )
             }
 
@@ -740,6 +773,53 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             NavigationBarsSpacer()
+        }
+    }
+}
+
+@Composable
+private fun PrismAccentColorRow(
+    selectedHex: Long,
+    onSelect: (Long) -> Unit,
+) {
+    val prism = LocalPrismSurface.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(PrismCorner.lg))
+            .background(prism.card)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Text(
+            text = "Theme Accent",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = prism.onSurface,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PrismTokens.PresetAccentColors.forEach { hex ->
+                val selected = hex == selectedHex
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(Color(hex))
+                        .then(
+                            if (selected) {
+                                Modifier.border(2.5.dp, prism.onSurface, CircleShape)
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .clickable { onSelect(hex) }
+                )
+            }
         }
     }
 }

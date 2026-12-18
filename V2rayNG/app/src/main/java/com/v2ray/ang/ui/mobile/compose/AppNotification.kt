@@ -69,7 +69,7 @@ private enum class InternalNotificationPosition {
 }
 
 // Single internal variable to control global popup position (BOTTOM, TOP, or CENTER)
-private val GlobalNotificationPosition = InternalNotificationPosition.BOTTOM
+private val GlobalNotificationPosition = InternalNotificationPosition.TOP
 
 @Composable
 fun AppNotificationBridge() {
@@ -183,39 +183,43 @@ fun AppNotificationHost(
                     }
 
                     val textScrollState = rememberScrollState()
-                    Surface(
+                    PrismLiquidGlassSurface(
                         modifier = Modifier
                             .fillMaxWidth(0.92f)
                             .widthIn(max = 420.dp)
-                            .heightIn(max = maxNotificationCardHeight)
-                            .clickable { onDismiss() },
-                        shape = RoundedCornerShape(20.dp),
-                        color = bgColor,
-                        shadowElevation = 6.dp
+                            .heightIn(max = maxNotificationCardHeight),
+                        shape = RoundedCornerShape(PrismCorner.xl),
+                        shadowElevation = 10.dp
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.Top
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onDismiss() }
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(max = maxTextScrollHeight)
-                                    .verticalScroll(textScrollState)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.Top
                             ) {
-                                Text(
-                                    text = data.message.toString(),
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontSize = 14.sp,
-                                        lineHeight = 19.sp
-                                    ),
-                                    color = Color.White,
-                                    maxLines = 50,
-                                    overflow = TextOverflow.Clip
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(max = maxTextScrollHeight)
+                                        .verticalScroll(textScrollState)
+                                ) {
+                                    Text(
+                                        text = data.message.toString(),
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontSize = 14.sp,
+                                            lineHeight = 19.sp
+                                        ),
+                                        color = LocalPrismSurface.current.onSurface,
+                                        maxLines = 50,
+                                        overflow = TextOverflow.Clip
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                CloseButton { onDismiss() }
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            CloseButton { onDismiss() }
                         }
                     }
                 }
@@ -226,7 +230,7 @@ fun AppNotificationHost(
 
 @Composable
 private fun CloseButton(onClick: () -> Unit) {
-    val iconColor = Color.White.copy(alpha = 0.8f)
+    val iconColor = LocalPrismSurface.current.onSurfaceVariant
     Box(
         modifier = Modifier
             .size(24.dp)
