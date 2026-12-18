@@ -43,6 +43,7 @@ import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
 import com.v2ray.ang.ui.mobile.compose.FormTextField
+import com.v2ray.ang.ui.mobile.compose.LocalPrismSurface
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
 import com.v2ray.ang.ui.mobile.compose.ServerSelectListDialog
 import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
@@ -141,6 +142,7 @@ fun SubEditScreen(
     }
 
     Scaffold(
+        containerColor = LocalPrismSurface.current.page,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AppTopBar(

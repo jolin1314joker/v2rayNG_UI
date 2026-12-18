@@ -146,6 +146,7 @@ fun InputDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 fields.forEachIndexed { index, field ->
+                    val prism = LocalPrismSurface.current
                     OutlinedTextField(
                         value = field.value,
                         onValueChange = { onFieldChange(index, it) },
@@ -153,13 +154,16 @@ fun InputDialog(
                         singleLine = false,
                         maxLines = 5,
                         visualTransformation = field.visualTransformation,
+                        shape = RoundedCornerShape(PrismCorner.md),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.secondary,
+                            focusedContainerColor = prism.block,
+                            unfocusedContainerColor = prism.block,
+                            focusedBorderColor = prism.primary,
+                            unfocusedBorderColor = prism.outlineVariant,
+                            cursorColor = prism.primary,
                             selectionColors = TextSelectionColors(
-                                handleColor = MaterialTheme.colorScheme.secondary,
-                                backgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+                                handleColor = prism.primary,
+                                backgroundColor = prism.primary.copy(alpha = 0.3f)
                             )
                         ),
                         modifier = Modifier.fillMaxWidth()

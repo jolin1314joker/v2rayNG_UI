@@ -36,9 +36,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -68,6 +70,7 @@ import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
 import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
 import com.v2ray.ang.ui.mobile.compose.ThemeManager
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
+import com.v2ray.ang.ui.mobile.main.component.MainDestination
 import com.v2ray.ang.vm.SettingsViewModel
 import kotlinx.coroutines.launch
 
@@ -101,7 +104,10 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBackClick: () -> Unit,
     onModeHelpClicked: () -> Unit,
-    onSystemVpnSettingsClicked: () -> Unit
+    onSystemVpnSettingsClicked: () -> Unit,
+    showBackButton: Boolean = true,
+    bottomContentPadding: Dp = 0.dp,
+    onNavigate: ((MainDestination) -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -234,7 +240,8 @@ fun SettingsScreen(
             AppTopBar(
                 title = stringResource(R.string.title_settings),
                 onBackClick = onBackClick,
-                isLoading = isLoading
+                isLoading = isLoading,
+                navigationIcon = if (showBackButton) null else { {} },
             )
         }
     ) { innerPadding ->
@@ -245,6 +252,31 @@ fun SettingsScreen(
                 .verticalScrollbar(scrollState)
                 .verticalScroll(scrollState)
         ) {
+            if (onNavigate != null) {
+                var toolsExpanded by rememberSaveable { mutableStateOf(true) }
+                CollapsiblePreferenceGroupHeader(
+                    title = stringResource(R.string.acc_more),
+                    expanded = toolsExpanded,
+                    onExpandedChange = { toolsExpanded = it }
+                )
+                if (toolsExpanded) {
+                    val moreDestinations = listOf(
+                        MainDestination.PerAppProxy,
+                        MainDestination.UserAssets,
+                        MainDestination.BackupRestore,
+                        MainDestination.CheckUpdate,
+                        MainDestination.Promotion,
+                        MainDestination.About,
+                    )
+                    moreDestinations.forEach { dest ->
+                        SettingsMenuItem(
+                            icon = painterResource(dest.iconRes),
+                            title = stringResource(dest.labelRes),
+                            onClick = { onNavigate(dest) }
+                        )
+                    }
+                }
+            }
             CollapsiblePreferenceGroupHeader(
                 title = stringResource(R.string.title_ui_settings),
                 expanded = uiSettingsExpanded,
@@ -771,7 +803,7 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp + bottomContentPadding))
             NavigationBarsSpacer()
         }
     }

@@ -8,11 +8,14 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +47,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
 import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.ItemDivider
+import com.v2ray.ang.ui.mobile.compose.LocalPrismSurface
 import com.v2ray.ang.ui.mobile.compose.NavigationBarsBottomPadding
 import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.util.Utils
@@ -106,7 +111,9 @@ class LogcatActivity : BaseComponentActivity() {
 fun LogcatScreen(
     viewModel: LogcatViewModel,
     onBackClick: () -> Unit,
-    onShareLogcat: () -> Unit
+    onShareLogcat: () -> Unit,
+    showBackButton: Boolean = true,
+    bottomContentPadding: Dp = 0.dp,
 ) {
     val context = LocalContext.current
     val logs by viewModel.logEntries.collectAsStateWithLifecycle()
@@ -118,6 +125,7 @@ fun LogcatScreen(
     val listState = rememberLazyListState()
 
     Scaffold(
+        containerColor = LocalPrismSurface.current.page,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             AppTopBar(
@@ -134,6 +142,7 @@ fun LogcatScreen(
                     showSearch = false
                 },
                 searchPlaceholder = stringResource(R.string.menu_item_search),
+                navigationIcon = if (showBackButton || showSearch) null else { {} },
                 actions = {
                     if (!showSearch) {
                         IconButton(onClick = { showSearch = true }) {
@@ -167,7 +176,9 @@ fun LogcatScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { viewModel.loadLogcat() },
-                modifier = Modifier.navigationBarsPadding()
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = bottomContentPadding)
             ) {
                 Icon(
                     painterResource(R.drawable.ic_restore_24dp),
@@ -181,12 +192,13 @@ fun LogcatScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScrollbar(listState),
-                contentPadding = NavigationBarsBottomPadding()
+                contentPadding = PaddingValues(bottom = navBottom + bottomContentPadding + 8.dp)
             ) {
                 items(items = logs, key = { it.key }) { log ->
                     LogcatItem(log = log.text, onLongClick = { Utils.setClipboard(context, log.text) })

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.DropdownMenuItem
@@ -48,6 +49,7 @@ fun FormTextField(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
+        val prism = LocalPrismSurface.current
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -58,14 +60,18 @@ fun FormTextField(
             singleLine = false,
             maxLines = maxLines,
             enabled = enabled,
+            shape = RoundedCornerShape(PrismCorner.md),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                cursorColor = MaterialTheme.colorScheme.secondary,
+                focusedContainerColor = prism.card,
+                unfocusedContainerColor = prism.card,
+                disabledContainerColor = prism.block,
+                focusedBorderColor = prism.primary,
+                unfocusedBorderColor = prism.outlineVariant,
+                cursorColor = prism.primary,
                 selectionColors = TextSelectionColors(
-                    handleColor = MaterialTheme.colorScheme.secondary,
-                    backgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+                    handleColor = prism.primary,
+                    backgroundColor = prism.primary.copy(alpha = 0.3f)
                 )
             ),
             modifier = Modifier
@@ -109,6 +115,7 @@ fun FormDropdownField(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
+        val prism = LocalPrismSurface.current
         OutlinedTextField(
             value = value,
             onValueChange = {
@@ -126,13 +133,17 @@ fun FormDropdownField(
             placeholder = { if (placeholder != null) Text(placeholder) },
             supportingText = supportingText?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = RoundedCornerShape(PrismCorner.md),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                cursorColor = MaterialTheme.colorScheme.secondary,
+                focusedContainerColor = prism.card,
+                unfocusedContainerColor = prism.card,
+                disabledContainerColor = prism.block,
+                focusedBorderColor = prism.primary,
+                unfocusedBorderColor = prism.outlineVariant,
+                cursorColor = prism.primary,
                 selectionColors = TextSelectionColors(
-                    handleColor = MaterialTheme.colorScheme.secondary,
-                    backgroundColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+                    handleColor = prism.primary,
+                    backgroundColor = prism.primary.copy(alpha = 0.3f)
                 )
             ),
             modifier = Modifier
@@ -153,7 +164,8 @@ fun FormDropdownField(
             onDismissRequest = { expanded = false },
             modifier = Modifier.verticalScrollbar(menuScrollState),
             scrollState = menuScrollState,
-            containerColor = MaterialTheme.colorScheme.surface
+            shape = RoundedCornerShape(PrismCorner.lg),
+            containerColor = prism.card
         ) {
             visibleOptions.forEach { option ->
                 DropdownMenuItem(

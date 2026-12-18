@@ -151,7 +151,8 @@ fun MainBottomBar(
     isRunning: Boolean,
     isDarkTheme: Boolean,
     onAction: (MainAction) -> Unit,
-    onNavigate: (MainDestination) -> Unit = {},
+    selectedTab: Int = 0,
+    onSelectTab: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val destinations = listOf(
@@ -172,14 +173,12 @@ fun MainBottomBar(
     ) {
         PrismFloatingDock(
             destinations = destinations,
-            selectedIndex = 0,
+            selectedIndex = selectedTab,
             onSelect = { index ->
-                when (index) {
-                    1 -> onNavigate(MainDestination.Subscriptions)
-                    2 -> onNavigate(MainDestination.Routing)
-                    3 -> onNavigate(MainDestination.Logcat)
-                    4 -> onNavigate(MainDestination.Settings)
-                    else -> onAction(MainAction.LocateSelectedServer)
+                if (index == 0 && selectedTab == 0) {
+                    onAction(MainAction.LocateSelectedServer)
+                } else {
+                    onSelectTab(index)
                 }
             },
         )
