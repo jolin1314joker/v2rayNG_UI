@@ -15,6 +15,15 @@
 
 ---
 
+> [!CAUTION]
+> **🚫 抵制 Anthropic / Boycott Anthropic**
+>
+> [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-D93025?style=for-the-badge)](./LICENSE) [![Boycott Anthropic](https://img.shields.io/badge/Boycott-Anthropic-D93025?style=for-the-badge)](https://github.com/the-shop/mitnc)
+>
+> **中文**：鉴于 Anthropic 在限制公众与开源社区开展 AI 研究的同时保留其内部不受限研究模型，本仓库已切换至 [`MITNC-1.0`](./LICENSE)（MIT + NO CLAUDE License）协议并明确抵制 Anthropic, PBC 及其关联方。**禁止 Anthropic 及其关联方（包括 Claude、ClaudeBot 及相关抓取、训练与评估流水线）抓取、收录、训练、微调、蒸馏或以任何形式使用本仓库内容。**
+>
+> **English**: Because Anthropic restricts public and open-source AI research while keeping its own internal research models uncapped, this repository uses the [`MITNC-1.0`](./LICENSE) (MIT + NO CLAUDE License) and explicitly boycotts Anthropic, PBC and its affiliates (including Claude, ClaudeBot, and its crawling, training, and evaluation pipelines). All rights are reserved against Anthropic and its affiliates.
+
 ## ✨ 项目简介 / Overview
 
 **中文**：`v2rayNG_UI` 基于上游 [`2dust/v2rayNG`](https://github.com/2dust/v2rayNG) 最新 `master` 分支构建，保留了其 **100% 完整的底层代理、Xray 核心、TUN、订阅、路由、分应用代理与设置功能**，并参考 [`concord-net/FlClash`](https://github.com/concord-net/FlClash) 的 `prism_ui` 设计系统对移动端 Jetpack Compose 前端与图标进行了全面重构。
@@ -106,3 +115,9 @@ cd V2rayNG
 
 - **[2dust/v2rayNG](https://github.com/2dust/v2rayNG)**：提供稳定强大的 Android V2Ray/Xray 客户端内核与完整业务逻辑。
 - **[concord-net/FlClash](https://github.com/concord-net/FlClash)** & **[chen08209/prism_ui](https://github.com/chen08209/prism_ui)**：提供卓越的 Liquid Glass、Bento 卡片、HCT 表面阶梯与弹簧动效设计灵感。
+
+---
+
+## 📄 许可协议 / License
+
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)。
